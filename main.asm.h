@@ -1,0 +1,440 @@
+#define SCREEN_SIZE 65536
+#define CLEAR_SCREEN_AT_INIT 1
+#define DEBUG 0
+
+.macro mostrar_string($str)
+  la $a0, $str
+  li $v0, 4
+  syscall
+.end_macro
+
+.macro mostrar_reg($r)
+  move $a0, $r
+  li $v0, 1
+  syscall
+.end_macro
+  
+.macro ler_inteiro($lb, $ub, $prompt)
+ler_inteiro.loop:
+  mostrar_string($prompt)
+
+  li $v0, 5
+  syscall
+
+  blt $v0, $lb, ler_inteiro.falha
+  blt $ub, $v0, ler_inteiro.falha
+  j ler_inteiro.sucesso
+
+ler_inteiro.falha:
+  mostrar_string(strings.valor_invalido)
+  j ler_inteiro.loop
+  
+ler_inteiro.sucesso:
+
+.end_macro
+
+.macro debug_r($t)
+#if DEBUG != 0
+debug_label:
+  addi $sp, $sp, -8
+  sw $a0, 0($sp)
+  sw $v0, 4($sp)
+  mostrar_string(debug.a)
+  move $a0, $t
+  li $v0, 1
+  syscall
+  mostrar_string(debug.b)
+  la $a0, debug_label
+  li $v0, 1
+  syscall
+  mostrar_string(debug.c)
+  lw $a0, 0($sp)
+  lw $v0, 4($sp)
+  addi $sp, $sp, 8
+#endif
+.end_macro
+
+
+.data
+static_data:
+.space SCREEN_SIZE
+
+debug.a: .asciiz "Debug MSG: "
+debug.b: .asciiz "("
+debug.c: .asciiz ")\n"
+
+.text
+start:
+  jal main
+  li $v0, 10
+  syscall
+
+#include "erro.asm.h"
+#include "cor.asm.h"
+#include "tabuleiro.asm.h"
+
+.text
+main:
+  addi $sp, $sp, -4
+  sw $ra, 0($sp)
+
+#if CLEAR_SCREEN_AT_INIT != 0
+  la $t0, static_data
+  addi $t1, $t0, SCREEN_SIZE
+main.clear_screen.loop:
+  sw $zero, 0($t0)
+  addi $t0, $t0, 4
+  bne $t0, $t1, main.clear_screen.loop
+#endif
+  
+  li $t0, 2
+  li $t1, 5
+  ler_inteiro($t0, $t1, strings.qtd_jogadores)
+  move $t2, $v0
+
+
+  li $t0, 5
+  li $t1, 10
+  ler_inteiro($t0, $t1, strings.tmn_tabuleiro)
+
+  move $a0, $v0
+  move $a1, $t2
+
+  jal tabuleiro.criar
+  move $s0, $v0
+
+  li $s1, 0
+  lb $s2, TABULEIRO_TAMANHO($s0)
+  lb $s3, TABULEIRO_NUM_JOGADORES($s0)
+
+  add $s4, $s0, TABULEIRO_JOGADORES
+  li $t0, MEMORIA_POR_JOGADOR
+  mul $t0, $t0, $s3
+  add $s4, $s4, $t0
+
+  add $s5, $s0, TABULEIRO_JOGADORES
+
+main.loop_jogo:
+  mul $t1, $s1, MEMORIA_POR_JOGADOR
+  add $t1, $t1, $s5
+  lw $t1, 0($t1)
+  bne $t1, $zero, main.loop_jogo.pode_jogar
+  addi $s1, $s1, 1
+  bne $s1, $s3, main.loop_jogo
+  move $s1, $zero
+  j main.loop_jogo
+
+main.loop_jogo.pode_jogar:
+  mostrar_string(strings.turno_jogador)
+  la $t0, strings.color.table
+  mul $t1, $s1, 9
+  add $t0, $t0, $t1
+  move $a0, $t0
+  li $v0, 4
+  syscall
+  mostrar_string(strings.nova_linha)
+
+  li $t0, 0
+  ler_inteiro($t0, $s2, strings.coordenada_x)
+  move $t1, $v0
+  ler_inteiro($t0, $s2, strings.coordenada_y)
+  move $t2, $v0
+
+  sll $t3, $t1, 3
+  sll $t4, $t2, 3
+  mul $t4, $t4, $s2
+  add $t3, $t3, $t4
+  add $t3, $t3, $s4
+  lb $t4, ESPACO_TAMANHO($t3)
+  beq $t4, $zero, main.loop_jogo.origem_vazia
+
+  lw $t3, ESPACO_PILHA($t3)
+  lw $t3, PILHA_COR($t3)
+  addi $t3, $t3, -1
+  bne $t3, $s1, main.loop_jogo.origem_nao_pertence
+  j main.loop_jogo.ler_direcao
+
+main.loop_jogo.origem_vazia:
+  mostrar_string(strings.origem_vazia)
+  j main.loop_jogo
+
+main.loop_jogo.origem_nao_pertence:
+  mostrar_string(strings.origem_nao_pertence)
+  j main.loop_jogo
+
+main.loop_jogo.ler_direcao:
+  mostrar_string(strings.direcao)
+  la $a0, strings.buffer
+  li $a1, 64
+  li $v0, 8
+  syscall
+
+  lb $t3, 0($a0)
+  li $t4, 'S'
+  bne $t3, $t4, main.loop_jogo.ler_direcao.nao_sul
+  lb $t3, 1($a0)
+  li $t4, '\n'
+  bne $t3, $t4, main.loop_jogo.ler_direcao.sul_proximo1
+  li $t3, DIRECAO_SUL
+  j main.loop_jogo.mover
+
+main.loop_jogo.ler_direcao.sul_proximo1:
+  li $t4, 'E'
+  bne $t3, $t4, main.loop_jogo.ler_direcao.sul_proximo2
+  lb $t3, 2($a0)
+  li $t4, '\n'
+  bne $t3, $t4, main.loop_jogo.ler_direcao.falha
+  li $t3, DIRECAO_SUDESTE
+  j main.loop_jogo.mover
+
+main.loop_jogo.ler_direcao.sul_proximo2:
+  li $t4, 'W'
+  bne $t3, $t4, main.loop_jogo.ler_direcao.nao_sul
+  lb $t3, 2($a0)
+  li $t4, '\n'
+  bne $t3, $t4, main.loop_jogo.ler_direcao.falha
+  li $t3, DIRECAO_SUDOESTE
+  j main.loop_jogo.mover
+
+main.loop_jogo.ler_direcao.nao_sul:
+  lb $t3, 0($a0)
+  li $t4, 'N'
+  bne $t3, $t4, main.loop_jogo.ler_direcao.nao_norte
+  lb $t3, 1($a0)
+  li $t4, '\n'
+  bne $t3, $t4, main.loop_jogo.ler_direcao.norte_proximo1
+  li $t3, DIRECAO_NORTE
+  j main.loop_jogo.mover
+
+main.loop_jogo.ler_direcao.norte_proximo1:
+  lb $t3, 1($a0)
+  li $t4, 'E'
+  bne $t3, $t4, main.loop_jogo.ler_direcao.norte_proximo2
+  lb $t3, 2($a0)
+  li $t4, '\n'
+  bne $t3, $t4, main.loop_jogo.ler_direcao.falha
+  li $t3, DIRECAO_NORDESTE
+  j main.loop_jogo.mover
+
+main.loop_jogo.ler_direcao.norte_proximo2:
+  li $t4, 'W'
+  bne $t3, $t4, main.loop_jogo.ler_direcao.nao_norte
+  lb $t3, 2($a0)
+  li $t4, '\n'
+  bne $t3, $t4, main.loop_jogo.ler_direcao.falha
+  li $t3, DIRECAO_NOROESTE
+  j main.loop_jogo.mover
+
+main.loop_jogo.ler_direcao.nao_norte:
+  lb $t3, 0($a0)
+  li $t4, 'E'
+  bne $t3, $t4, main.loop_jogo.ler_direcao.nao_leste
+  lb $t3, 1($a0)
+  li $t4, '\n'
+  bne $t3, $t4, main.loop_jogo.ler_direcao.falha
+  li $t3, DIRECAO_LESTE
+  j main.loop_jogo.mover
+
+main.loop_jogo.ler_direcao.nao_leste:
+  lb $t3, 0($a0)
+  li $t4, 'W'
+  bne $t3, $t4, main.loop_jogo.ler_direcao.falha
+  lb $t3, 1($a0)
+  li $t4, '\n'
+  bne $t3, $t4, main.loop_jogo.ler_direcao.falha
+  li $t3, DIRECAO_OESTE
+  j main.loop_jogo.mover
+
+main.loop_jogo.ler_direcao.falha:
+  mostrar_string(strings.valor_invalido)
+  j main.loop_jogo.ler_direcao
+
+main.loop_jogo.mover:
+  move $a0, $s0
+  move $a1, $t1
+  move $a2, $t2
+  move $a3, $t3
+  jal tabuleiro.mover
+  beq $v0, $zero, main.loop_jogo.jogada_invalida
+  move $t0, $s5
+  addi $s1, $s1, 1
+  bne $s1, $s3, main.loop_jogo.testar_fim_de_jogo
+  move $s1, $zero
+main.loop_jogo.testar_fim_de_jogo:
+  lw $t1, 0($t0)
+  bne $t1, $zero, main.loop_jogo
+  addi $t0, $t0, MEMORIA_POR_JOGADOR
+  bne $t0, $s4, main.loop_jogo.testar_fim_de_jogo
+  j main.fim_de_jogo
+
+main.loop_jogo.jogada_invalida:
+  mostrar_string(strings.jogada_invalida)
+  j main.loop_jogo
+
+main.fim_de_jogo:
+  move $t0, $s4
+  la $t1, global.pontuacao
+  mul $t2, $s2, $s2
+  mul $t2, $t2, MEMORIA_POR_ESPACO
+  add $t2, $t2, $s4
+  li $t8, 1
+
+main.fim_de_jogo.achar_pontuacao:
+  lb $t7, ESPACO_TAMANHO($t0)
+  beq $t7, $zero, main.fim_de_jogo.achar_pontuacao.proximo
+  addi $t7, $t7, -1
+  sllv $t7, $t8, $t7
+  lw $t3, ESPACO_PILHA($t0)
+  lw $t3, PILHA_COR($t3)
+  sll $t3, $t3, 2
+  add $t3, $t3, $t1
+  lw $t4, 0($t3)
+  add $t4, $t4, $t7
+  sw $t4, 0($t3)
+
+main.fim_de_jogo.achar_pontuacao.proximo:
+  addi $t0, $t0, MEMORIA_POR_ESPACO
+  bne $t0, $t2, main.fim_de_jogo.achar_pontuacao
+
+  lw $t2, 4($t1)
+  lw $t3, 8($t1)
+  lw $t4, 12($t1)
+  lw $t5, 16($t1)
+  lw $t6, 20($t1)
+
+  move $t0, $t2
+  li $t1, 1
+
+  blt $t3, $t0, main.fim_de_jogo.cmp1
+  beq $t3, $t0, main.fim_de_jogo.cmp0.eq
+  move $t0, $t3
+  li $t1, 2
+  j main.fim_de_jogo.cmp1
+main.fim_de_jogo.cmp0.eq:
+  ori $t1, $t1, 2
+
+main.fim_de_jogo.cmp1:
+  blt $t4, $t0, main.fim_de_jogo.cmp2
+  beq $t4, $t0, main.fim_de_jogo.cmp1.eq
+  move $t0, $t4
+  li $t1, 4
+  j main.fim_de_jogo.cmp2
+main.fim_de_jogo.cmp1.eq:
+  ori $t1, $t1, 4
+
+main.fim_de_jogo.cmp2:
+  blt $t5, $t0, main.fim_de_jogo.cmp3
+  beq $t5, $t0, main.fim_de_jogo.cmp2.eq
+  move $t0, $t5
+  li $t1, 8
+  j main.fim_de_jogo.cmp3
+main.fim_de_jogo.cmp2.eq:
+  ori $t1, $t1, 8
+
+main.fim_de_jogo.cmp3:
+  blt $t6, $t0, main.fim_de_jogo.mostrar_resultado
+  beq $t6, $t0, main.fim_de_jogo.cmp3.eq
+  move $t0, $t6
+  li $t1, 16
+  j main.fim_de_jogo.mostrar_resultado
+main.fim_de_jogo.cmp3.eq:
+  ori $t1, $t1, 16
+
+main.fim_de_jogo.mostrar_resultado:
+  mostrar_string(strings.jogadores.vermelho)
+  mostrar_reg($t2)
+
+  mostrar_string(strings.jogadores.verde)
+  mostrar_reg($t3)
+
+  li $t7, 3
+  blt $s3, $t7, main.fim_de_jogo.mostrar_vencedor
+  mostrar_string(strings.jogadores.azul)
+  mostrar_reg($t4)
+
+  li $t7, 4
+  blt $s3, $t7, main.fim_de_jogo.mostrar_vencedor
+  mostrar_string(strings.jogadores.amarelo)
+  mostrar_reg($t5)
+
+  li $t7, 5
+  blt $s3, $t7, main.fim_de_jogo.mostrar_vencedor
+  mostrar_string(strings.jogadores.roxo)
+  mostrar_reg($t6)
+
+main.fim_de_jogo.mostrar_vencedor:
+  mostrar_string(strings.nova_linha)
+  la $a0, strings.vencedores.table
+  mul $t1, $t1, 50
+  add $a0, $a0, $t1
+  li $v0, 4
+  syscall
+
+  lw $ra, 0($sp)
+  addi $sp, $sp, 4
+  jr $ra
+
+.data
+global.pontuacao: .word 0 0 0 0 0 0
+strings.pontuacao:           .asciiz "\n\nPontuacao:\n"
+strings.valor_invalido:      .asciiz "\nValor invalido!\n\n"
+strings.jogada_invalida:     .asciiz "\nJogada invalida!\n\n"
+strings.qtd_jogadores:       .asciiz "Quantidade de jogadores (2=>5); Digite um numero: "
+strings.tmn_tabuleiro:       .asciiz "Tamanho do Tabuleiro (5=>10); Digite um numero: "
+strings.coordenada_x:        .asciiz "Coordenada X; Digite um numero: "
+strings.coordenada_y:        .asciiz "Coordenada Y; Digite um numero: "
+strings.direcao:             .asciiz "Direcao de Movimento; Digite uma direcao: "
+strings.origem_vazia:        .asciiz "\nPonto de origem vazio.\n\n"
+strings.origem_nao_pertence: .asciiz "\nPonto de origem nao pertence ao jogador atual.\n\n"
+strings.buffer:              .space 64
+strings.turno_jogador:       .asciiz "\nTurno do Jogador: "
+
+strings.color.table:
+  .asciiz "VERMELHO"
+  .asciiz "VERDE   "
+  .asciiz "AZUL    "
+  .asciiz "AMARELO "
+  .asciiz "ROXO    "
+
+strings.jogadores.vermelho: .asciiz "Jogador VERMELHO: "
+strings.jogadores.verde:    .asciiz "\nJogador VERDE: "
+strings.jogadores.azul:     .asciiz "\nJogador AZUL: "
+strings.jogadores.amarelo:  .asciiz "\nJogador AMARELO: "
+strings.jogadores.roxo:     .asciiz "\nJogador ROXO: "
+strings.nova_linha:         .asciiz "\n"
+
+strings.vencedores.table:
+  .asciiz "                                                \n"
+  .asciiz "Vencedor: VERMELHO                              \n"
+  .asciiz "Vencedor: VERDE                                 \n"
+  .asciiz "Vencedores: VERMELHO, VERDE                     \n"
+  .asciiz "Vencedor: AZUL                                  \n"
+  .asciiz "Vencedores: VERMELHO, AZUL                      \n"
+  .asciiz "Vencedores: VERDE, AZUL                         \n"
+  .asciiz "Vencedores: VERMELHO, VERDE, AZUL               \n"
+  .asciiz "Vencedor: AMARELO                               \n"
+  .asciiz "Vencedores: VERMELHO, AMARELO                   \n"
+  .asciiz "Vencedores: VERDE, AMARELO                      \n"
+  .asciiz "Vencedores: VERMELHO, VERDE, AMARELO            \n"
+  .asciiz "Vencedores: AZUL, AMARELO                       \n"
+  .asciiz "Vencedores: VERMELHO, AZUL, AMARELO             \n"
+  .asciiz "Vencedores: VERDE, AZUL, AMARELO                \n"
+  .asciiz "Vencedores: VERMELHO, VERDE, AZUL, AMARELO      \n"
+  .asciiz "Vencedor: ROXO                                  \n"
+  .asciiz "Vencedores: VERMELHO                            \n"
+  .asciiz "Vencedores: VERDE, ROXO                         \n"
+  .asciiz "Vencedores: VERMELHO, VERDE, ROXO               \n"
+  .asciiz "Vencedores: AZUL, ROXO                          \n"
+  .asciiz "Vencedores: VERMELHO, AZUL, ROXO                \n"
+  .asciiz "Vencedores: VERDE, AZUL, ROXO                   \n"
+  .asciiz "Vencedores: VERMELHO, VERDE, AZUL, ROXO         \n"
+  .asciiz "Vencedores: AMARELO, ROXO                       \n"
+  .asciiz "Vencedores: VERMELHO, AMARELO, ROXO             \n"
+  .asciiz "Vencedores: VERDE, AMARELO, ROXO                \n"
+  .asciiz "Vencedores: VERMELHO, VERDE, AMARELO, ROXO      \n"
+  .asciiz "Vencedores: AZUL, AMARELO, ROXO                 \n"
+  .asciiz "Vencedores: VERMELHO, AZUL, AMARELO, ROXO       \n"
+  .asciiz "Vencedores: VERDE, AZUL, AMARELO, ROXO          \n"
+  .asciiz "Vencedores: VERMELHO, VERDE, AZUL, AMARELO, ROXO\n"
+
+  
