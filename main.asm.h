@@ -4,6 +4,10 @@
 #define CLEAR_SCREEN_AT_INIT 1
 #endif
 
+#ifndef CORES_DETALHADAS
+#define CORES_DETALHADAS 1
+#endif
+
 #ifndef JOGADORES_CPU
 #define JOGADORES_CPU 1
 #endif
