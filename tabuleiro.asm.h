@@ -76,12 +76,14 @@ atualizar_cores_permitidas.fim:
 .end_macro
 
 .macro mover_pilha_inversamente($a, $b, $aux)
+  beq $b, $zero, loop.fim
 loop:
   lw $aux, PILHA_PROXIMO($b)
   sw $a, PILHA_PROXIMO($b)
   move $a, $b
   move $b, $aux
   bne $b, $zero, loop
+loop.fim:
 
 .end_macro
 
@@ -741,6 +743,7 @@ tabuleiro.jogar_cpu.loop_direcao.proximo:
 
 
 .data
+.align 4
 tabuleiro.jogar_cpu.xy:
 .space 400
 

@@ -85,8 +85,8 @@ start:
   syscall
 
 #include "erro.asm.h"
-#include "cor.asm.h"
 #include "tabuleiro.asm.h"
+#include "cor.asm.h"
 
 .text
 main:
@@ -328,6 +328,7 @@ main.loop_jogo.jogada_invalida:
 main.fim_de_jogo:
   move $t0, $s4
   la $t1, global.pontuacao
+  la $t9, global.pilhas_finais
   mul $t2, $s2, $s2
   mul $t2, $t2, MEMORIA_POR_ESPACO
   add $t2, $t2, $s4
@@ -339,22 +340,66 @@ main.fim_de_jogo.achar_pontuacao:
   addi $t7, $t7, -1
   sllv $t7, $t8, $t7
   lw $t3, ESPACO_PILHA($t0)
-  lw $t3, PILHA_COR($t3)
-  sll $t3, $t3, 2
-  add $t3, $t3, $t1
-  lw $t4, 0($t3)
-  add $t4, $t4, $t7
-  sw $t4, 0($t3)
+  lw $t4, PILHA_COR($t3)
+  sll $t4, $t4, 2
+  add $t5, $t4, $t9 
+  add $t4, $t4, $t1
+  lw $t6, 0($t4)
+  add $t6, $t6, $t7
+  sw $t6, 0($t4)
+
+  li $t6, 0
+  lw $t4, 0($t5)
+  mover_pilha_inversamente($t6, $t3, $t7)
+  mover_pilha_inversamente($t6, $t4, $t7)
+  mover_pilha_inversamente($t4, $t6, $t7)
+  sw $t4, 0($t5)
 
 main.fim_de_jogo.achar_pontuacao.proximo:
   addi $t0, $t0, MEMORIA_POR_ESPACO
   bne $t0, $t2, main.fim_de_jogo.achar_pontuacao
 
-  lw $t2, 4($t1)
-  lw $t3, 8($t1)
-  lw $t4, 12($t1)
-  lw $t5, 16($t1)
-  lw $t6, 20($t1)
+
+  move $s0, $t1
+  move $s1, $t9
+
+  la $t0, static_data
+  addi $t1, $t0, SCREEN_SIZE
+main.fim_de_jogo.clear_screen.loop:
+  sw $zero, 0($t0)
+  addi $t0, $t0, 4
+  bne $t0, $t1, main.fim_de_jogo.clear_screen.loop
+  
+  lw $a0, 4($s1)
+  lw $a1, 4($s0)
+  li $a2, 4
+  jal cor.mostrar_pilha
+
+  lw $a0, 8($s1)
+  lw $a1, 8($s0)
+  li $a2, 6
+  jal cor.mostrar_pilha
+
+  lw $a0, 12($s1)
+  lw $a1, 12($s0)
+  li $a2, 8
+  jal cor.mostrar_pilha
+
+  lw $a0, 16($s1)
+  lw $a1, 16($s0)
+  li $a2, 10
+  jal cor.mostrar_pilha
+
+  lw $a0, 20($s1)
+  lw $a1, 20($s0)
+  li $a2, 12
+  jal cor.mostrar_pilha
+
+  lw $t2, 4($s0)
+  lw $t3, 8($s0)
+  lw $t4, 12($s0)
+  lw $t5, 16($s0)
+  lw $t6, 20($s0)
 
   move $t0, $t2
   li $t1, 1
@@ -430,7 +475,8 @@ main.fim_de_jogo.mostrar_vencedor:
   jr $ra
 
 .data
-global.pontuacao: .word 0 0 0 0 0 0
+global.pontuacao:     .word 0 0 0 0 0 0
+global.pilhas_finais: .word 0 0 0 0 0 0
 strings.buffer:              .space 64
 strings.pontuacao:           .asciiz "\n\nPontuacao:\n"
 strings.valor_invalido:      .asciiz "\nValor invalido!\n\n"
