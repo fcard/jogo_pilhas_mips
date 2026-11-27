@@ -2,6 +2,8 @@
 #define CLEAR_SCREEN_AT_INIT 1
 #define JOGADORES_CPU 1
 #define DEBUG 0
+#define CPU_WAIT_TIME 1000
+#define ALL_CPUS_START_WAIT_TIME 1500
 
 .macro mostrar_string($str)
   la $a0, $str
@@ -18,6 +20,12 @@
 .macro mostrar_char($c)
   li $a0, $c
   li $v0, 11
+  syscall
+.end_macro
+
+.macro sleep($n)
+  li $a0, $n
+  li $v0, 32
   syscall
 .end_macro
 
@@ -108,7 +116,6 @@ main.clear_screen.loop:
   li $t0, 5
   li $t1, 10
   ler_inteiro($t0, $t1, strings.tmn_tabuleiro)
-  move $t3, $v0
 
 
   move $a0, $v0
@@ -116,6 +123,13 @@ main.clear_screen.loop:
 
   jal tabuleiro.criar
   move $s0, $v0
+
+#if JOGADORES_CPU != 0
+  bne $s6, $zero, main.nao_pausar
+  sleep(ALL_CPUS_START_WAIT_TIME)
+main.nao_pausar: 
+#endif
+
 
   li $s1, 0
   lb $s2, TABULEIRO_TAMANHO($s0)
@@ -294,9 +308,7 @@ main.loop_jogo.mover:
   jal tabuleiro.mover
   beq $v0, $zero, main.loop_jogo.jogada_invalida
   blt $s1, $s6, main.loop_jogo.mover.jogador_humano
-  li $a0, 1000
-  li $v0, 32
-  syscall
+  sleep(CPU_WAIT_TIME)
 main.loop_jogo.mover.jogador_humano:
   move $t0, $s5
   addi $s1, $s1, 1
