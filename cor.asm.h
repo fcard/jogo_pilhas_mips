@@ -124,12 +124,21 @@ mostrar_pilha.loop:
   li $t3, $altura
   addi $t3, $t3, -2
   blt $t3, $zero, mostrar_pilha.loop.linha_unica
+  beq $t3, $zero, mostrar_pilha.loop.linha_dupla
   lw $t4, 0($t1)
   lw $t5, 68($t1)
   lw $t6, 60($t1)
   mostrar_cor_granular_det_linha1($t4, $t5, $t6, $t2, $t3)
   mostrar_cor_granular_det_linha_meio($t4, $t5, $t6, $t2, $t3)
   mostrar_cor_granular_det_linhaN($t4, $t5, $t6, $t2, $t3)
+  j mostrar_pilha.loop
+mostrar_pilha.loop.linha_dupla:
+  li $t3, 1
+  lw $t4, 0($t1)
+  lw $t5, 68($t1)
+  lw $t6, 60($t1)
+  mostrar_cor_granular_det_linha1($t4, $t5, $t6, $t2, $t3)
+  mostrar_cor_granular_det_linha_meio($t4, $t5, $t6, $t2, $t3)
   j mostrar_pilha.loop
 mostrar_pilha.loop.linha_unica:
   li $t3, 1
