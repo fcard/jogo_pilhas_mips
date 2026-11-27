@@ -99,6 +99,8 @@ cor.mostrar.fim:
 
 cor.mostrar_pilha:
   debug_r($a0)
+  debug_r($a1)
+  debug_r($a2)
   bne $a0, $zero, cor.mostrar_pilha.nao_zero
   jr $ra
 cor.mostrar_pilha.nao_zero:

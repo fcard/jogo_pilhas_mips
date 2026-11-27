@@ -55,6 +55,8 @@ debug_label:
   sw $a0, 0($sp)
   sw $v0, 4($sp)
   mostrar_string(debug.a)
+  lw $a0, 0($sp)
+  lw $v0, 4($sp)
   move $a0, $t
   li $v0, 1
   syscall
@@ -335,7 +337,7 @@ main.fim_de_jogo:
   li $t8, 1
 
 main.fim_de_jogo.achar_pontuacao:
-  lb $t7, ESPACO_TAMANHO($t0)
+  lbu $t7, ESPACO_TAMANHO($t0)
   beq $t7, $zero, main.fim_de_jogo.achar_pontuacao.proximo
   addi $t7, $t7, -1
   sllv $t7, $t8, $t7
@@ -475,8 +477,9 @@ main.fim_de_jogo.mostrar_vencedor:
   jr $ra
 
 .data
-global.pontuacao:     .word 0 0 0 0 0 0
-global.pilhas_finais: .word 0 0 0 0 0 0
+.align 4
+global.pontuacao:     .word 0 0 0 0 0 0 0
+global.pilhas_finais: .word 0 0 0 0 0 0 0
 strings.buffer:              .space 64
 strings.pontuacao:           .asciiz "\n\nPontuacao:\n"
 strings.valor_invalido:      .asciiz "\nValor invalido!\n\n"
