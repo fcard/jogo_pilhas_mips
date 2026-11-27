@@ -1,5 +1,6 @@
 #define SCREEN_SIZE 65536
 #define CLEAR_SCREEN_AT_INIT 1
+#define JOGADORES_CPU 1
 #define DEBUG 0
 
 .macro mostrar_string($str)
@@ -13,7 +14,13 @@
   li $v0, 1
   syscall
 .end_macro
-  
+
+.macro mostrar_char($c)
+  li $a0, $c
+  li $v0, 11
+  syscall
+.end_macro
+
 .macro ler_inteiro($lb, $ub, $prompt)
 ler_inteiro.loop:
   mostrar_string($prompt)
@@ -93,9 +100,16 @@ main.clear_screen.loop:
   move $t2, $v0
 
 
+#if JOGADORES_CPU != 0
+  ler_inteiro($zero, $t2, strings.qtd_jogadores_cpu)
+  sub $s6, $t2, $v0
+#endif
+
   li $t0, 5
   li $t1, 10
   ler_inteiro($t0, $t1, strings.tmn_tabuleiro)
+  move $t3, $v0
+
 
   move $a0, $v0
   move $a1, $t2
@@ -134,10 +148,33 @@ main.loop_jogo.pode_jogar:
   syscall
   mostrar_string(strings.nova_linha)
 
-  li $t0, 0
-  ler_inteiro($t0, $s2, strings.coordenada_x)
+#if JOGADORES_CPU != 0
+  blt $s1, $s6, main.loop_jogo.jogador_humano
+  move $a0, $s0
+  move $a1, $s1
+  jal tabuleiro.jogar_cpu
+  lb $t1, ESPACO_COORD_X($v0)
+  lb $t2, ESPACO_COORD_Y($v0)
+  move $t3, $v1
+
+  mostrar_string(strings.jogada)
+  mostrar_reg($t1)
+  mostrar_char(' ')
+  mostrar_reg($t2)
+  mostrar_char(' ')
+  la $a0, strings.direcao.table
+  sll $t0, $t3, 2
+  add $a0, $a0, $t0
+  li $v0, 4
+  syscall
+  mostrar_char('\n')
+  j main.loop_jogo.mover
+#endif
+
+main.loop_jogo.jogador_humano:
+  ler_inteiro($zero, $s2, strings.coordenada_x)
   move $t1, $v0
-  ler_inteiro($t0, $s2, strings.coordenada_y)
+  ler_inteiro($zero, $s2, strings.coordenada_y)
   move $t2, $v0
 
   sll $t3, $t1, 3
@@ -256,6 +293,11 @@ main.loop_jogo.mover:
   move $a3, $t3
   jal tabuleiro.mover
   beq $v0, $zero, main.loop_jogo.jogada_invalida
+  blt $s1, $s6, main.loop_jogo.mover.jogador_humano
+  li $a0, 1000
+  li $v0, 32
+  syscall
+main.loop_jogo.mover.jogador_humano:
   move $t0, $s5
   addi $s1, $s1, 1
   bne $s1, $s3, main.loop_jogo.testar_fim_de_jogo
@@ -341,6 +383,7 @@ main.fim_de_jogo.cmp3.eq:
   ori $t1, $t1, 16
 
 main.fim_de_jogo.mostrar_resultado:
+  mostrar_string(strings.pontuacao)
   mostrar_string(strings.jogadores.vermelho)
   mostrar_reg($t2)
 
@@ -376,18 +419,37 @@ main.fim_de_jogo.mostrar_vencedor:
 
 .data
 global.pontuacao: .word 0 0 0 0 0 0
+strings.buffer:              .space 64
 strings.pontuacao:           .asciiz "\n\nPontuacao:\n"
 strings.valor_invalido:      .asciiz "\nValor invalido!\n\n"
 strings.jogada_invalida:     .asciiz "\nJogada invalida!\n\n"
 strings.qtd_jogadores:       .asciiz "Quantidade de jogadores (2=>5); Digite um numero: "
+strings.qtd_jogadores_cpu:   .asciiz "Quantidade de jogadores CPU; Digite um numero: "
 strings.tmn_tabuleiro:       .asciiz "Tamanho do Tabuleiro (5=>10); Digite um numero: "
 strings.coordenada_x:        .asciiz "Coordenada X; Digite um numero: "
 strings.coordenada_y:        .asciiz "Coordenada Y; Digite um numero: "
 strings.direcao:             .asciiz "Direcao de Movimento; Digite uma direcao: "
 strings.origem_vazia:        .asciiz "\nPonto de origem vazio.\n\n"
 strings.origem_nao_pertence: .asciiz "\nPonto de origem nao pertence ao jogador atual.\n\n"
-strings.buffer:              .space 64
 strings.turno_jogador:       .asciiz "\nTurno do Jogador: "
+strings.jogada:              .asciiz "Jogada: "
+
+strings.direcao.table:
+.asciiz "   "
+.asciiz "S  "
+.asciiz "N  "
+.space  4
+.asciiz "E  "
+.space  12
+.asciiz "W  "
+.space  28
+.asciiz "NE "
+.space  60
+.asciiz "NW "
+.space  124
+.asciiz "SE "
+.space  252
+.asciiz "SW "
 
 strings.color.table:
   .asciiz "VERMELHO"

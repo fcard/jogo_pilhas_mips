@@ -414,7 +414,7 @@ tabuleiro.mover:
   lw $s5, ESPACO_PILHA($t0)
   beq $s5, $zero, tabuleiro.mover.retorno
 
-  lb $t1, ESPACO_PODE_JOGAR_PARA($t0)
+  lbu $t1, ESPACO_PODE_JOGAR_PARA($t0)
   and $t2, $t1, $a3
   beq $t2, $zero, tabuleiro.mover.retorno
 
@@ -532,7 +532,7 @@ tabuleiro.mover.checar_jogadas_para_destino:
   lb $t7, ESPACO_TAMANHO($t6)
   lb $s7, ESPACO_TAMANHO($t1)
   bne $t7, $s7, tabuleiro.mover.checar_jogadas_para_destino.remover_jogada
-  lb $t7, ESPACO_PODE_JOGAR_PARA($t6)
+  lbu $t7, ESPACO_PODE_JOGAR_PARA($t6)
   add $t0, $s6, $t2
   lb $t0, 0($t0)
   and $s7, $t7, $t0
@@ -547,7 +547,7 @@ tabuleiro.mover.checar_jogadas_para_destino:
   add $t4, $t4, $s7
 
 tabuleiro.mover.checar_jogadas_para_destino.adicionar_jogada:
-  lb $t7, ESPACO_PODE_JOGAR_PARA($t1)
+  lbu $t7, ESPACO_PODE_JOGAR_PARA($t1)
   add $t7, $t7, $t2
   sb $t7, ESPACO_PODE_JOGAR_PARA($t1)
   lw $t7, ESPACO_PILHA($t1)
@@ -560,7 +560,7 @@ tabuleiro.mover.checar_jogadas_para_destino.adicionar_jogada:
   j tabuleiro.mover.checar_jogadas_para_destino.proximo
 
 tabuleiro.mover.checar_jogadas_para_destino.remover_jogada:
-  lb $t7, ESPACO_PODE_JOGAR_PARA($t6)
+  lbu $t7, ESPACO_PODE_JOGAR_PARA($t6)
   add $t0, $s6, $t2
   lb $t0, 0($t0)
   and $s7, $t7, $t0
@@ -623,8 +623,8 @@ tabuleiro.mover.checar_jogadas_para_destino.proximo:
   sub $t5, $t5, $t4
   sw $t5, 12($t0)
 
-  sra $t1, $t1, 6
-  sra $t2, $t2, 6
+  sra $t3, $t1, 6
+  sra $t4, $t2, 6
   lw $t5, 16($t0)
   add $t5, $t5, $t3
   sub $t5, $t5, $t4
@@ -661,7 +661,89 @@ tabuleiro.mover.retorno:
   add $sp, $sp, 36
   jr $ra
 
+
+tabuleiro.jogar_cpu:
+  addi $t0, $a0, TABULEIRO_JOGADORES
+  lb $t1, TABULEIRO_NUM_JOGADORES($a0)
+  mul $t1, $t1, MEMORIA_POR_JOGADOR
+  add $t0, $t0, $t1
+
+  lb $t1, TABULEIRO_TAMANHO($a0)
+  mul $t1, $t1, $t1
+  mul $t1, $t1, MEMORIA_POR_ESPACO
+  add $t1, $t1, $t0
+
+  la $t2, tabuleiro.jogar_cpu.xy
+  move $t3, $t2
+
+  li $t4, 0
+
+tabuleiro.jogar_cpu.loop:
+  lbu $t5, ESPACO_PODE_JOGAR_PARA($t0)
+  beq $t5, $zero, tabuleiro.jogar_cpu.loop.proximo
+  lw $t5, ESPACO_PILHA($t0)
+  beq $t5, $zero, tabuleiro.jogar_cpu.loop.proximo
+  lw $t5, PILHA_COR($t5)
+  addi $t5, $t5, -1
+  bne $t5, $a1, tabuleiro.jogar_cpu.loop.proximo
+  lb $t5, ESPACO_TAMANHO($t0)
+  blt $t5, $t4, tabuleiro.jogar_cpu.loop.proximo
+  beq $t5, $t4, tabuleiro.jogar_cpu.loop.eq
+  move $t4, $t5
+  addi $t3, $t2, 4
+  sw $t0, 0($t2)
+  j tabuleiro.jogar_cpu.loop.proximo
+
+tabuleiro.jogar_cpu.loop.eq:
+  sw $t0, 0($t3)
+  addi $t3, $t3, 4
+  
+tabuleiro.jogar_cpu.loop.proximo:
+  addi $t0, $t0, MEMORIA_POR_ESPACO
+  bne $t0, $t1, tabuleiro.jogar_cpu.loop
+  
+  sub $a1, $t3, $t2
+  sra $a1, $a1, 2
+  li $a0, 0
+  li $v0, 42
+  syscall
+
+  sll $t0, $a0, 2
+  add $t0, $t0, $t2
+  lw $t0, 0($t0)
+
+  lbu $t1, ESPACO_PODE_JOGAR_PARA($t0)
+  la $a1, tabuleiro.tamanho_direcao
+  add $a1, $a1, $t1
+  lb $a1, 0($a1)
+  li $a0, 0
+  li $v0, 42
+  syscall
+  
+  addi $t2, $a0, 1
+  li $t3, 1
+tabuleiro.jogar_cpu.loop_direcao:
+  andi $t4, $t1, 1
+  bne  $t4, $zero, tabuleiro.jogar_cpu.loop_direcao.proximo
+  sra $t1, $t1, 1
+  sll $t3, $t3, 1
+  j tabuleiro.jogar_cpu.loop_direcao
+
+tabuleiro.jogar_cpu.loop_direcao.proximo:
+  sra $t1, $t1, 1
+  sll $t3, $t3, 1
+  addi $t2, $t2, -1
+  bne  $t2, $zero, tabuleiro.jogar_cpu.loop_direcao
+  
+  move $v0, $t0
+  sra $v1, $t3, 1
+  jr $ra
+
+
 .data
+tabuleiro.jogar_cpu.xy:
+.space 400
+
 tabuleiro.direcao_inversa:
  .byte 0
  .byte DIRECAO_NORTE
