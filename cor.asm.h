@@ -41,10 +41,15 @@ mostrar_cor_granular.loop:
   sll $t3, $x, 5
   add $t2, $t2, $t3
 
-  li $t3, $tamanho_max
-  sub $t3, $t3, $tamanho
-  sll $t3, $t3, $yshift
-  add $t2, $t2, $t3
+  li $t3, 8
+  addi $t3, $t3, -$altura
+  sll $t3, $t3, 9
+  
+  li $t4, $tamanho_max
+  sub $t4, $t4, $tamanho
+  sll $t4, $t4, $yshift
+  sub $t4, $t4, $t3
+  add $t2, $t2, $t4
 
   li $t3, 8
   mostrar_cor_granular($t1, $t2, $t3)
