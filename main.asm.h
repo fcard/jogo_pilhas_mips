@@ -463,37 +463,46 @@ main.fim_de_jogo.mostrar_vencedor:
   syscall
 
   move $s2, $t0
+  li $s4, 5
+  sub $s4, $s4, $s3
+  sll $s4, $s4, 1
   
   lw $a0, 4($s1)
   lw $a1, 4($s0)
-  li $a2, 4
+  addi $a2, $s4, 7
   move $a3, $s2
   jal cor.mostrar_pilha
 
   lw $a0, 8($s1)
   lw $a1, 8($s0)
-  li $a2, 6
+  addi $a2, $s4, 11
   move $a3, $s2
   jal cor.mostrar_pilha
 
+  li $t7, 3
+  blt $s3, $t7, main.retorno
   lw $a0, 12($s1)
   lw $a1, 12($s0)
-  li $a2, 8
+  addi $a2, $s4, 15
   move $a3, $s2
   jal cor.mostrar_pilha
 
+  li $t7, 4
+  blt $s3, $t7, main.retorno
   lw $a0, 16($s1)
   lw $a1, 16($s0)
-  li $a2, 10
+  addi $a2, $s4, 19
   move $a3, $s2
   jal cor.mostrar_pilha
 
+  li $t7, 5
   lw $a0, 20($s1)
   lw $a1, 20($s0)
-  li $a2, 12
+  addi $a2, $s4, 23
   move $a3, $s2
   jal cor.mostrar_pilha
 
+main.retorno:
   lw $ra, 0($sp)
   addi $sp, $sp, 4
   jr $ra

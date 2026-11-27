@@ -38,7 +38,7 @@ mostrar_cor_granular.loop:
   carregar_cor($t1, $t0, $pilha)
 
   la $t2, static_data
-  sll $t3, $x, 5
+  sll $t3, $x, 4
   add $t2, $t2, $t3
 
   li $t3, 8
