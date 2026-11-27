@@ -110,11 +110,11 @@ cor.mostrar_pilha:
   jr $ra
 cor.mostrar_pilha.nao_zero:
   li $t0, 15
-  blt $a1, $t0, cor.mostrar_pilha.tamanho_blt_15
+  blt $a3, $t0, cor.mostrar_pilha.tamanho_blt_15
   li $t0, 31
-  blt $a1, $t0, cor.mostrar_pilha.tamanho_blt_31
+  blt $a3, $t0, cor.mostrar_pilha.tamanho_blt_31
   li $t0, 63
-  blt $a1, $t0, cor.mostrar_pilha.tamanho_blt_63
+  blt $a3, $t0, cor.mostrar_pilha.tamanho_blt_63
 
 cor.mostrar_pilha.tamanho_max:
   mostrar_pilha($a0, $a2, $a1, 128, 9, 1)

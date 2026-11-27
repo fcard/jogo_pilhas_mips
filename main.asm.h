@@ -371,31 +371,6 @@ main.fim_de_jogo.clear_screen.loop:
   sw $zero, 0($t0)
   addi $t0, $t0, 4
   bne $t0, $t1, main.fim_de_jogo.clear_screen.loop
-  
-  lw $a0, 4($s1)
-  lw $a1, 4($s0)
-  li $a2, 4
-  jal cor.mostrar_pilha
-
-  lw $a0, 8($s1)
-  lw $a1, 8($s0)
-  li $a2, 6
-  jal cor.mostrar_pilha
-
-  lw $a0, 12($s1)
-  lw $a1, 12($s0)
-  li $a2, 8
-  jal cor.mostrar_pilha
-
-  lw $a0, 16($s1)
-  lw $a1, 16($s0)
-  li $a2, 10
-  jal cor.mostrar_pilha
-
-  lw $a0, 20($s1)
-  lw $a1, 20($s0)
-  li $a2, 12
-  jal cor.mostrar_pilha
 
   lw $t2, 4($s0)
   lw $t3, 8($s0)
@@ -471,6 +446,38 @@ main.fim_de_jogo.mostrar_vencedor:
   add $a0, $a0, $t1
   li $v0, 4
   syscall
+
+  move $s2, $t0
+  
+  lw $a0, 4($s1)
+  lw $a1, 4($s0)
+  li $a2, 4
+  move $a3, $s2
+  jal cor.mostrar_pilha
+
+  lw $a0, 8($s1)
+  lw $a1, 8($s0)
+  li $a2, 6
+  move $a3, $s2
+  jal cor.mostrar_pilha
+
+  lw $a0, 12($s1)
+  lw $a1, 12($s0)
+  li $a2, 8
+  move $a3, $s2
+  jal cor.mostrar_pilha
+
+  lw $a0, 16($s1)
+  lw $a1, 16($s0)
+  li $a2, 10
+  move $a3, $s2
+  jal cor.mostrar_pilha
+
+  lw $a0, 20($s1)
+  lw $a1, 20($s0)
+  li $a2, 12
+  move $a3, $s2
+  jal cor.mostrar_pilha
 
   lw $ra, 0($sp)
   addi $sp, $sp, 4
