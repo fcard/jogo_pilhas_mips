@@ -68,8 +68,8 @@ cor.mostrar:
   move $t8, $a0
   sll $a0, $a0, 6
   sll $a1, $a1, 2
-  sll $a2, $a2, 5
-  sll $a3, $a3, 12
+  sll $a2, $a2, 4
+  sll $a3, $a3, 11
   la $t1, static_data
   add $t1, $t1, $a2
   add $t1, $t1, $a3

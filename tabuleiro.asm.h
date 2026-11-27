@@ -239,13 +239,14 @@ tabuleiro.criar.mostrar_tabuleiro:
   move $s3, $zero
   li $s4, 16
   sub $s4, $s4, $s0
-  sra $s4, $s4, 1
 
 tabuleiro.criar.mostrar_tabuleiro.loop:
   li $a0, 1
   lb $a1, 0($s1)
-  add $a2, $s2, $s4
-  add $a3, $s3, $s4
+  sll $a2, $s2, 1
+  add $a2, $a2, $s4
+  sll $a3, $s3, 1
+  add $a3, $a3, $s4
   jal cor.mostrar
   addi $s1, $s1, 1
   addi $s2, $s2, 1
@@ -635,18 +636,21 @@ tabuleiro.mover.checar_jogadas_para_destino.proximo:
   li $t0, 16
   lb $t1, TABULEIRO_TAMANHO($a0)
   sub $s5, $t0, $t1
-  sra $s5, $s5, 1
 
-  add $a3, $a2, $s5
-  add $a2, $a1, $s5
+  sll $a3, $a2, 1
+  add $a3, $a3, $s5
+  sll $a2, $a1, 1
+  add $a2, $a2, $s5
   li $a0, 0
   li $a1, 0
   jal cor.mostrar
 
   move $a0, $s1
   move $a1, $s0
-  add $a2, $s3, $s5
-  add $a3, $s4, $s5
+  sll $a2, $s3, 1
+  add $a2, $a2, $s5
+  sll $a3, $s4, 1
+  add $a3, $a3, $s5
   jal cor.mostrar
 
   li $v0, 1
