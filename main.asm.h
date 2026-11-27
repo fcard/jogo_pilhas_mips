@@ -1,9 +1,24 @@
 #define SCREEN_SIZE 65536
+
+#ifndef CLEAR_SCREEN_AT_INIT
 #define CLEAR_SCREEN_AT_INIT 1
+#endif
+
+#ifndef JOGADORES_CPU
 #define JOGADORES_CPU 1
+#endif
+
+#ifndef DEBUG
 #define DEBUG 0
+#endif
+
+#ifndef CPU_WAIT_TIME
 #define CPU_WAIT_TIME 1000
+#endif
+
+#ifndef ALL_CPUS_START_WAIT_TIME
 #define ALL_CPUS_START_WAIT_TIME 1500
+#endif
 
 .macro mostrar_string($str)
   la $a0, $str
