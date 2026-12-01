@@ -96,6 +96,8 @@ tabuleiro.criar:
   sw $s3, 16($sp)
   sw $s4, 20($sp)
 
+  jal tabuleiro.mostrar_coordenadas
+
   move $t0, $a0
   mul $a0, $a0, $a0
   mul $a0, $a0, MEMORIA_POR_ESPACO
@@ -435,8 +437,8 @@ tabuleiro.mover:
   add $t1, $t1, $t2
   add $t1, $t1, $s0
   
-  lb $t2, ESPACO_TAMANHO($t1)
-  lb $t3, ESPACO_TAMANHO($t0)
+  lbu $t2, ESPACO_TAMANHO($t1)
+  lbu $t3, ESPACO_TAMANHO($t0)
   add $t2, $t2, $t3
   sb $t2, ESPACO_TAMANHO($t1)
   sb $zero, ESPACO_TAMANHO($t0)
@@ -764,6 +766,23 @@ tabuleiro.jogar_cpu.loop_direcao.proximo:
   sra $v1, $t3, 1
   jr $ra
 
+
+tabuleiro.mostrar_coordenadas:
+  move $t8, $a0
+  li $t1, 16
+  sub $t0, $t1, $t8
+  sra $t0, $t0, 1
+  addi $t0, $t0, -2
+  sll $t1, $t0, 12
+  addi $t0, $t0, 1
+  sll $t0, $t0, 5
+  add $t1, $t0, $t1
+  la $t0, static_data
+  add $t0, $t0, $t1
+  li $t1, 0xffffff
+#include "tabuleiro_coordenadas.asm.h"
+  jr $ra
+  
 
 .data
 .align 4
