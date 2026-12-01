@@ -779,11 +779,10 @@ tabuleiro.mostrar_coordenadas:
   move $t8, $a0
   li $t1, 16
   sub $t0, $t1, $t8
-  sra $t0, $t0, 1
-  addi $t0, $t0, -2
-  sll $t1, $t0, 12
-  addi $t0, $t0, 1
-  sll $t0, $t0, 5
+  addi $t0, $t0, -4
+  sll $t1, $t0, 11
+  addi $t0, $t0, 2
+  sll $t0, $t0, 4
   add $t1, $t0, $t1
   la $t0, static_data
   add $t0, $t0, $t1
