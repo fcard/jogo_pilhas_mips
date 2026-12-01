@@ -704,6 +704,7 @@ tabuleiro.jogar_cpu:
   move $t3, $t2
 
   li $t4, 0
+  li $t6, 75
 
 tabuleiro.jogar_cpu.loop:
   lbu $t5, ESPACO_PODE_JOGAR_PARA($t0)
@@ -716,6 +717,13 @@ tabuleiro.jogar_cpu.loop:
   lb $t5, ESPACO_TAMANHO($t0)
   blt $t5, $t4, tabuleiro.jogar_cpu.loop.proximo
   beq $t5, $t4, tabuleiro.jogar_cpu.loop.eq
+  beq $t4, $zero tabuleiro.jogar_cpu.loop.novo_xy
+  li $a0, 0
+  li $a1, 100
+  li $v0, 42
+  syscall
+  blt $a0, $t6, tabuleiro.jogar_cpu.loop.proximo
+tabuleiro.jogar_cpu.loop.novo_xy:
   move $t4, $t5
   addi $t3, $t2, 4
   sw $t0, 0($t2)
