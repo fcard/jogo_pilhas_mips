@@ -34,7 +34,7 @@ cor.numero.3:
   .byte 0 0 0 0 1 0 0 0
   .byte 0 0 1 1 1 0 0 0
   .byte 0 0 0 0 1 0 0 0
-  .byte 0 0 1 0 1 0 0 0
+  .byte 0 0 0 0 1 0 0 0
   .byte 0 0 1 1 1 0 0 0
   .byte 0 0 0 0 0 0 0 0
 
@@ -134,7 +134,7 @@ cor.numero.13:
   .byte 0 1 1 0 0 0 0 1
   .byte 0 0 1 0 0 1 1 1
   .byte 0 0 1 0 0 0 0 1
-  .byte 0 0 1 0 0 1 0 1
+  .byte 0 0 1 0 0 0 0 1
   .byte 0 1 1 1 0 1 1 1
   .byte 0 0 0 0 0 0 0 0
 
@@ -234,7 +234,7 @@ cor.numero.23:
   .byte 0 0 0 1 0 0 0 1
   .byte 0 0 0 1 0 1 1 1
   .byte 0 0 1 0 0 0 0 1
-  .byte 0 1 0 0 0 1 0 1
+  .byte 0 1 0 0 0 0 0 1
   .byte 0 1 1 1 0 1 1 1
   .byte 0 0 0 0 0 0 0 0
 
@@ -304,7 +304,7 @@ cor.numero.30:
   .byte 0 0 0 1 0 1 0 1
   .byte 0 1 1 1 0 1 0 1
   .byte 0 0 0 1 0 1 0 1
-  .byte 0 1 0 1 0 1 0 1
+  .byte 0 0 0 1 0 1 0 1
   .byte 0 1 1 1 0 1 1 1
   .byte 0 0 0 0 0 0 0 0
 
@@ -314,7 +314,7 @@ cor.numero.31:
   .byte 0 0 0 1 0 1 1 0
   .byte 0 1 1 1 0 0 1 0
   .byte 0 0 0 1 0 0 1 0
-  .byte 0 1 0 1 0 0 1 0
+  .byte 0 0 0 1 0 0 1 0
   .byte 0 1 1 1 0 1 1 1
   .byte 0 0 0 0 0 0 0 0
 
@@ -324,7 +324,7 @@ cor.numero.32:
   .byte 0 0 0 1 0 0 0 1
   .byte 0 1 1 1 0 0 0 1
   .byte 0 0 0 1 0 0 1 0
-  .byte 0 1 0 1 0 1 0 0
+  .byte 0 0 0 1 0 1 0 0
   .byte 0 1 1 1 0 1 1 1
   .byte 0 0 0 0 0 0 0 0
 
@@ -334,7 +334,7 @@ cor.numero.33:
   .byte 0 0 0 1 0 0 0 1
   .byte 0 1 1 1 0 1 1 1
   .byte 0 0 0 1 0 0 0 1
-  .byte 0 1 0 1 0 1 0 1
+  .byte 0 0 0 1 0 0 0 1
   .byte 0 1 1 1 0 1 1 1
   .byte 0 0 0 0 0 0 0 0
 
@@ -344,7 +344,7 @@ cor.numero.34:
   .byte 0 0 0 1 0 1 0 1
   .byte 0 1 1 1 0 1 1 1
   .byte 0 0 0 1 0 0 0 1
-  .byte 0 1 0 1 0 0 0 1
+  .byte 0 0 0 1 0 0 0 1
   .byte 0 1 1 1 0 0 0 1
   .byte 0 0 0 0 0 0 0 0
 
@@ -354,7 +354,7 @@ cor.numero.35:
   .byte 0 0 0 1 0 1 0 0
   .byte 0 1 1 1 0 1 1 1
   .byte 0 0 0 1 0 0 0 1
-  .byte 0 1 0 1 0 0 0 1
+  .byte 0 0 0 1 0 0 0 1
   .byte 0 1 1 1 0 1 1 1
   .byte 0 0 0 0 0 0 0 0
 
@@ -364,7 +364,7 @@ cor.numero.36:
   .byte 0 0 0 1 0 1 0 0
   .byte 0 1 1 1 0 1 1 1
   .byte 0 0 0 1 0 1 0 1
-  .byte 0 1 0 1 0 1 0 1
+  .byte 0 0 0 1 0 1 0 1
   .byte 0 1 1 1 0 1 1 1
   .byte 0 0 0 0 0 0 0 0
 
@@ -374,7 +374,7 @@ cor.numero.37:
   .byte 0 0 0 1 0 0 0 1
   .byte 0 1 1 1 0 0 0 1
   .byte 0 0 0 1 0 0 0 1
-  .byte 0 1 0 1 0 0 0 1
+  .byte 0 0 0 1 0 0 0 1
   .byte 0 1 1 1 0 0 0 1
   .byte 0 0 0 0 0 0 0 0
 
@@ -384,7 +384,7 @@ cor.numero.38:
   .byte 0 0 0 1 0 1 0 1
   .byte 0 1 1 1 0 1 1 1
   .byte 0 0 0 1 0 1 0 1
-  .byte 0 1 0 1 0 1 0 1
+  .byte 0 0 0 1 0 1 0 1
   .byte 0 1 1 1 0 1 1 1
   .byte 0 0 0 0 0 0 0 0
 
@@ -394,7 +394,7 @@ cor.numero.39:
   .byte 0 0 0 1 0 1 0 1
   .byte 0 1 1 1 0 1 1 1
   .byte 0 0 0 1 0 0 0 1
-  .byte 0 1 0 1 0 0 0 1
+  .byte 0 0 0 1 0 0 0 1
   .byte 0 1 1 1 0 0 0 1
   .byte 0 0 0 0 0 0 0 0
 
@@ -434,7 +434,7 @@ cor.numero.43:
   .byte 0 1 0 1 0 0 0 1
   .byte 0 1 1 1 0 1 1 1
   .byte 0 0 0 1 0 0 0 1
-  .byte 0 0 0 1 0 1 0 1
+  .byte 0 0 0 1 0 0 0 1
   .byte 0 0 0 1 0 1 1 1
   .byte 0 0 0 0 0 0 0 0
 
@@ -534,7 +534,7 @@ cor.numero.53:
   .byte 0 1 0 0 0 0 0 1
   .byte 0 1 1 1 0 1 1 1
   .byte 0 0 0 1 0 0 0 1
-  .byte 0 0 0 1 0 1 0 1
+  .byte 0 0 0 1 0 0 0 1
   .byte 0 1 1 1 0 1 1 1
   .byte 0 0 0 0 0 0 0 0
 
@@ -634,7 +634,7 @@ cor.numero.63:
   .byte 0 1 0 0 0 0 0 1
   .byte 0 1 1 1 0 1 1 1
   .byte 0 1 0 1 0 0 0 1
-  .byte 0 1 0 1 0 1 0 1
+  .byte 0 1 0 1 0 0 0 1
   .byte 0 1 1 1 0 1 1 1
   .byte 0 0 0 0 0 0 0 0
 
@@ -734,7 +734,7 @@ cor.numero.73:
   .byte 0 0 0 1 0 0 0 1
   .byte 0 0 0 1 0 1 1 1
   .byte 0 0 0 1 0 0 0 1
-  .byte 0 0 0 1 0 1 0 1
+  .byte 0 0 0 1 0 0 0 1
   .byte 0 0 0 1 0 1 1 1
   .byte 0 0 0 0 0 0 0 0
 
@@ -834,7 +834,7 @@ cor.numero.83:
   .byte 0 1 0 1 0 0 0 1
   .byte 0 1 1 1 0 1 1 1
   .byte 0 1 0 1 0 0 0 1
-  .byte 0 1 0 1 0 1 0 1
+  .byte 0 1 0 1 0 0 0 1
   .byte 0 1 1 1 0 1 1 1
   .byte 0 0 0 0 0 0 0 0
 
@@ -934,7 +934,7 @@ cor.numero.93:
   .byte 0 1 0 1 0 0 0 1
   .byte 0 1 1 1 0 1 1 1
   .byte 0 0 0 1 0 0 0 1
-  .byte 0 0 0 1 0 1 0 1
+  .byte 0 0 0 1 0 0 0 1
   .byte 0 0 0 1 0 1 1 1
   .byte 0 0 0 0 0 0 0 0
 
