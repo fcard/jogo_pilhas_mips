@@ -436,7 +436,8 @@ tabuleiro.mover:
   add $t1, $t1, $s0
   
   lb $t2, ESPACO_TAMANHO($t1)
-  addi $t2, $t2, 1
+  lb $t3, ESPACO_TAMANHO($t0)
+  add $t2, $t2, $t3
   sb $t2, ESPACO_TAMANHO($t1)
   sb $zero, ESPACO_TAMANHO($t0)
 
@@ -534,7 +535,26 @@ tabuleiro.mover.checar_jogadas_para_destino:
   add $t6, $t6, $s0
   lb $t7, ESPACO_TAMANHO($t6)
   lb $s7, ESPACO_TAMANHO($t1)
-  bne $t7, $s7, tabuleiro.mover.checar_jogadas_para_destino.remover_jogada
+  blt $t7, $s7, tabuleiro.mover.checar_jogadas_para_destino.tamanho_maior
+  beq $t7, $s7, tabuleiro.mover.checar_jogadas_para_destino.tamanhos_iguais
+
+  lbu $t7, ESPACO_PODE_JOGAR_PARA($t6)
+  add $t0, $s6, $t2
+  lb $t0, 0($t0)
+  and $s7, $t7, $t0
+  bne $s7, $zero, tabuleiro.mover.checar_jogadas_para_destino.adicionar_jogada
+  add $t7, $t7, $t0
+  sb $t7, ESPACO_PODE_JOGAR_PARA($t6)
+  lw $t7, ESPACO_PILHA($t6)
+  lw $t7, PILHA_COR($t7)
+  addi $t7, $t7, -1
+  mul $t7, $t7, 6
+  sllv $s7, $s5, $t7
+  add $t4, $t4, $s7
+  j tabuleiro.mover.checar_jogadas_para_destino.adicionar_jogada
+
+
+tabuleiro.mover.checar_jogadas_para_destino.tamanhos_iguais:
   lbu $t7, ESPACO_PODE_JOGAR_PARA($t6)
   add $t0, $s6, $t2
   lb $t0, 0($t0)
@@ -549,20 +569,7 @@ tabuleiro.mover.checar_jogadas_para_destino:
   sllv $s7, $s5, $t7
   add $t4, $t4, $s7
 
-tabuleiro.mover.checar_jogadas_para_destino.adicionar_jogada:
-  lbu $t7, ESPACO_PODE_JOGAR_PARA($t1)
-  add $t7, $t7, $t2
-  sb $t7, ESPACO_PODE_JOGAR_PARA($t1)
-  lw $t7, ESPACO_PILHA($t1)
-  lw $t7, PILHA_COR($t7)
-  addi $t7, $t7, -1
-  mul $t7, $t7, 6
-  li $s7, 1
-  sllv $s7, $s7, $t7
-  add $t4, $t4, $s7
-  j tabuleiro.mover.checar_jogadas_para_destino.proximo
-
-tabuleiro.mover.checar_jogadas_para_destino.remover_jogada:
+tabuleiro.mover.checar_jogadas_para_destino.tamanho_maior:
   lbu $t7, ESPACO_PODE_JOGAR_PARA($t6)
   add $t0, $s6, $t2
   lb $t0, 0($t0)
@@ -577,6 +584,18 @@ tabuleiro.mover.checar_jogadas_para_destino.remover_jogada:
   li $s7, 1
   sllv $s7, $s7, $t7
   add $t5, $t5, $s7
+
+tabuleiro.mover.checar_jogadas_para_destino.adicionar_jogada:
+  lbu $t7, ESPACO_PODE_JOGAR_PARA($t1)
+  add $t7, $t7, $t2
+  sb $t7, ESPACO_PODE_JOGAR_PARA($t1)
+  lw $t7, ESPACO_PILHA($t1)
+  lw $t7, PILHA_COR($t7)
+  addi $t7, $t7, -1
+  mul $t7, $t7, 6
+  li $s7, 1
+  sllv $s7, $s7, $t7
+  add $t4, $t4, $s7
 
 tabuleiro.mover.checar_jogadas_para_destino.proximo:
   sll $t2, $t2, 1

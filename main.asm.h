@@ -358,8 +358,6 @@ main.fim_de_jogo:
 main.fim_de_jogo.achar_pontuacao:
   lbu $t7, ESPACO_TAMANHO($t0)
   beq $t7, $zero, main.fim_de_jogo.achar_pontuacao.proximo
-  addi $t7, $t7, -1
-  sllv $t7, $t8, $t7
   lw $t3, ESPACO_PILHA($t0)
   lw $t4, PILHA_COR($t3)
   sll $t4, $t4, 2
