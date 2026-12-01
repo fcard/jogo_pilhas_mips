@@ -40,6 +40,12 @@
   syscall
 .end_macro
 
+.macro mostrar_reg_char($r)
+  move $a0, $r
+  li $v0, 11
+  syscall
+.end_macro
+
 .macro mostrar_char($c)
   li $a0, $c
   li $v0, 11
@@ -197,10 +203,17 @@ main.loop_jogo.pode_jogar:
   move $t3, $v1
 
   mostrar_string(strings.jogada)
+#if COORDENADAS_LETRA_NUMERO != 0
+  addi $t4, $t2, 'A'
+  mostrar_reg_char($t4)
+  mostrar_reg($t1)
+  mostrar_char(' ')
+#else
   mostrar_reg($t1)
   mostrar_char(' ')
   mostrar_reg($t2)
   mostrar_char(' ')
+#endif
   la $a0, strings.direcao.table
   sll $t0, $t3, 2
   add $a0, $a0, $t0
