@@ -155,6 +155,14 @@ tabuleiro.mostrar_coordenadas.linha_7:
   li $t7, 10
   blt $t8, $t7, tabuleiro.mostrar_coordenadas.linha_8
   sw $t1, 3388($t0)
+  sw $t1, 3392($t0)
+  sw $t1, 3396($t0)
+  sw $t1, 3400($t0)
+  sw $t1, 3404($t0)
+  sw $t1, 3408($t0)
+  sw $t1, 3412($t0)
+  sw $t1, 3416($t0)
+  sw $t1, 3420($t0)
 tabuleiro.mostrar_coordenadas.linha_8:
   sw $t1, 3584($t0)
   li $t7, 6
@@ -203,6 +211,9 @@ tabuleiro.mostrar_coordenadas.linha_9:
   sw $t1, 4404($t0)
   li $t7, 10
   blt $t8, $t7, tabuleiro.mostrar_coordenadas.linha_10
+  sw $t1, 4428($t0)
+  sw $t1, 4432($t0)
+  sw $t1, 4436($t0)
 tabuleiro.mostrar_coordenadas.linha_10:
   sw $t1, 4608($t0)
   sw $t1, 4652($t0)
@@ -228,6 +239,8 @@ tabuleiro.mostrar_coordenadas.linha_10:
   sw $t1, 4916($t0)
   li $t7, 10
   blt $t8, $t7, tabuleiro.mostrar_coordenadas.linha_11
+  sw $t1, 4940($t0)
+  sw $t1, 4948($t0)
 tabuleiro.mostrar_coordenadas.linha_11:
   sw $t1, 5120($t0)
   sw $t1, 5164($t0)
@@ -260,6 +273,9 @@ tabuleiro.mostrar_coordenadas.linha_11:
   sw $t1, 5428($t0)
   li $t7, 10
   blt $t8, $t7, tabuleiro.mostrar_coordenadas.linha_12
+  sw $t1, 5452($t0)
+  sw $t1, 5456($t0)
+  sw $t1, 5460($t0)
 tabuleiro.mostrar_coordenadas.linha_12:
   sw $t1, 5632($t0)
   sw $t1, 5676($t0)
@@ -284,6 +300,7 @@ tabuleiro.mostrar_coordenadas.linha_12:
   sw $t1, 5940($t0)
   li $t7, 10
   blt $t8, $t7, tabuleiro.mostrar_coordenadas.linha_13
+  sw $t1, 5972($t0)
 tabuleiro.mostrar_coordenadas.linha_13:
   sw $t1, 6144($t0)
   sw $t1, 6188($t0)
@@ -308,6 +325,7 @@ tabuleiro.mostrar_coordenadas.linha_13:
   sw $t1, 6452($t0)
   li $t7, 10
   blt $t8, $t7, tabuleiro.mostrar_coordenadas.linha_14
+  sw $t1, 6484($t0)
 tabuleiro.mostrar_coordenadas.linha_14:
   sw $t1, 6656($t0)
   sw $t1, 6700($t0)
@@ -343,6 +361,7 @@ tabuleiro.mostrar_coordenadas.linha_14:
   sw $t1, 6964($t0)
   li $t7, 10
   blt $t8, $t7, tabuleiro.mostrar_coordenadas.linha_15
+  sw $t1, 6996($t0)
 tabuleiro.mostrar_coordenadas.linha_15:
   sw $t1, 7168($t0)
   li $t7, 6
