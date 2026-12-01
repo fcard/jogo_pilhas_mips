@@ -1,5 +1,9 @@
 #define SCREEN_SIZE 65536
 
+#ifndef COORDENADAS_LETRA_NUMERO
+#define COORDENADAS_LETRA_NUMERO 1
+#endif
+
 #ifndef CLEAR_SCREEN_AT_INIT
 #define CLEAR_SCREEN_AT_INIT 1
 #endif
@@ -207,10 +211,42 @@ main.loop_jogo.pode_jogar:
 #endif
 
 main.loop_jogo.jogador_humano:
+#if COORDENADAS_LETRA_NUMERO != 0
+main.loop_jogo.coordenadas:
+  mostrar_string(strings.coordenadas)
+  la $a0, strings.buffer
+  li $a1, 64
+  li $v0, 8
+  syscall
+
+  lb $t1, 2($a0)
+  li $t2, '\n'
+  bne $t1, $t2, main.loop_jogo.coordenadas.falha
+  lb $t1, 1($a0)
+  li $t2, '0'
+  blt $t1, $t2, main.loop_jogo.coordenadas.falha
+  add $t2, $t2, $s2
+  bge $t1, $t2, main.loop_jogo.coordenadas.falha
+  lb $t2, 0($a0)
+  li $t3, 'A'
+  blt $t2, $t3, main.loop_jogo.coordenadas.falha
+  add $t3, $t3, $s2
+  bge $t2, $t3, main.loop_jogo.coordenadas.falha
+  addi $t1, $t1, -48 # -'0'
+  addi $t2, $t2, -65 # -'A'
+  j main.loop_jogo.coordenadas.sucesso
+ 
+main.loop_jogo.coordenadas.falha:
+  mostrar_string(strings.valor_invalido)
+  j main.loop_jogo.coordenadas
+
+main.loop_jogo.coordenadas.sucesso:
+#else
   ler_inteiro($zero, $s2, strings.coordenada_x)
   move $t1, $v0
   ler_inteiro($zero, $s2, strings.coordenada_y)
   move $t2, $v0
+#endif
 
   sll $t3, $t1, 3
   sll $t4, $t2, 3
@@ -520,6 +556,7 @@ strings.jogada_invalida:     .asciiz "\nJogada invalida!\n\n"
 strings.qtd_jogadores:       .asciiz "Quantidade de jogadores (2=>5); Digite um numero: "
 strings.qtd_jogadores_cpu:   .asciiz "Quantidade de jogadores CPU; Digite um numero: "
 strings.tmn_tabuleiro:       .asciiz "Tamanho do Tabuleiro (5=>10); Digite um numero: "
+strings.coordenadas:         .asciiz "Coordenadas; Digite uma letra e numero: "
 strings.coordenada_x:        .asciiz "Coordenada X; Digite um numero: "
 strings.coordenada_y:        .asciiz "Coordenada Y; Digite um numero: "
 strings.direcao:             .asciiz "Direcao de Movimento; Digite uma direcao: "
