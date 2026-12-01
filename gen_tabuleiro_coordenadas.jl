@@ -146,12 +146,12 @@ end
 open("tabuleiro_coordenadas.asm.h", "w") do file
   for y in 1:96
     println(file, "tabuleiro.mostrar_coordenadas.linha_$y:")
-    if y < 96 && y > 48 && y & 7 == 0
+    if y > 48 && y & 7 == 1
       println(file, "  li \$t7, $((y >> 3) - 1)")
       println(file, "  blt \$t8, \$t7, tabuleiro.mostrar_coordenadas.linha_$(y+8)")
     end
     for x in 1:88
-      if x < 88 && y < 96 && x > 40 && x & 7 == 0
+      if x < 88 && y < 96 && x > 40 && x & 7 == 1
 	println(file, "  li \$t7, $(x >> 3)")
         println(file, "  blt \$t8, \$t7, tabuleiro.mostrar_coordenadas.linha_$(y+1)")
       end
@@ -160,5 +160,6 @@ open("tabuleiro_coordenadas.asm.h", "w") do file
       end
     end
   end
+  println(file, "tabuleiro.mostrar_coordenadas.linha_97:")
 end
 
