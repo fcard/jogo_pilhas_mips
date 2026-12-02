@@ -175,9 +175,14 @@ tabuleiro.criar.aleatorizar.loop0.fim:
 
 tabuleiro.criar.aleatorizar.loop_me.init:
   mul $s0, $t0, $t0
+  andi $s1, $s0, 1
+  slti $s1, $s1, 1
+  mul $s1, $s1, $t0
+  sra $s1, $s1, 1
   sra $s0, $s0, 1
   sub $s0, $s0, $t0 
   add $t7, $t7, $s0
+  add $t7, $t7, $s1
   addi $t7, $t7, 1
   addi $t2, $t2, 1
 
@@ -197,11 +202,16 @@ tabuleiro.criar.aleatorizar.meio:
 
 tabuleiro.criar.aleatorizar.loop_md.init:
   mul $s0, $t0, $t0
+  andi $s2, $s0, 1
   andi $s1, $s0, 1
+  slti $s1, $s1, 1
+  mul $s1, $s1, $t0
+  sra $s1, $s1, 1
   sra $s0, $s0, 1
   sub $s0, $s0, $t0 
   add $t7, $t7, $s0
-  add $t7, $t7, $s1
+  add $t7, $t7, $s2
+  sub $t7, $t7, $s1
   addi $t2, $t2, 1
 
 tabuleiro.criar.aleatorizar.loop_md:
