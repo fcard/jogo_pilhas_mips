@@ -16,6 +16,10 @@
 #define CORES_DETALHADAS 1
 #endif
 
+#ifndef CORES_DETALHADAS_2
+#define CORES_DETALHADAS_2 1
+#endif
+
 #ifndef JOGADORES_CPU
 #define JOGADORES_CPU 1
 #endif
@@ -223,7 +227,7 @@ main.loop_jogo.pode_jogar:
   mostrar_char(' ')
 #endif
   la $a0, strings.direcao.table
-  sll $t0, $t3, 2
+  sll $t0, $t3, 3
   add $a0, $a0, $t0
   li $v0, 4
   syscall
@@ -603,21 +607,21 @@ strings.turno_jogador:       .asciiz "\nTurno do Jogador: "
 strings.jogada:              .asciiz "Jogada: "
 
 strings.direcao.table:
-.asciiz "   "
-.asciiz "S  "
-.asciiz "N  "
-.space  4
-.asciiz "E  "
-.space  12
-.asciiz "W  "
-.space  28
-.asciiz "NE "
-.space  60
-.asciiz "NW "
-.space  124
-.asciiz "SE "
-.space  252
-.asciiz "SW "
+.asciiz "       "
+.asciiz "S(2)   "
+.asciiz "N(8)   "
+.space  8
+.asciiz "E(6)   "
+.space  24
+.asciiz "W(4)   "
+.space  56
+.asciiz "NE(9)  "
+.space  120
+.asciiz "NW(7)  "
+.space  248
+.asciiz "SE(3)  "
+.space  504
+.asciiz "SW(1)  "
 
 strings.color.table:
   .asciiz "VERMELHO"
@@ -678,4 +682,3 @@ main.direcao_numpad:
   .byte DIRECAO_NOROESTE
   .byte DIRECAO_NORTE
   .byte DIRECAO_NORDESTE
-

@@ -10,8 +10,13 @@
 #define COR_ERRO    100
 
 .text
-.macro mostrar_cor_granular($cor, $graphics, $altura)
+.macro mostrar_cor_granular($cor, $graphics, $altura, $p0, $p1)
 mostrar_cor_granular.loop:
+#if CORES_DETALHADAS_2 != 0
+  lw $cor, 512($p0)
+  addi $p0, $p0, 16
+  addi $p1, $p1, 4
+#endif
   sw $cor, 0($graphics)
   sw $cor, 4($graphics)
   sw $cor, 8($graphics)
@@ -26,7 +31,12 @@ mostrar_cor_granular.loop:
   bne $altura, $zero, mostrar_cor_granular.loop
 .end_macro
 
-.macro mostrar_cor_granular_det_linha1($l, $n, $s, $graphics, $altura)
+.macro mostrar_cor_granular_det_linha1($l, $n, $s, $graphics, $altura, $p0, $p1)
+#if CORES_DETALHADAS_2 != 0
+  lw $l, 0($p0)
+  addi $p0, $p0, 16
+  addi $p1, $p1, 4
+#endif
   sw $l, 0($graphics)
   sw $l, 4($graphics)
   sw $l, 8($graphics)
@@ -39,8 +49,15 @@ mostrar_cor_granular.loop:
   addi $graphics, $graphics, 512
 .end_macro
 
-.macro mostrar_cor_granular_det_linha_meio($l, $n, $s, $graphics, $altura)
+.macro mostrar_cor_granular_det_linha_meio($l, $n, $s, $graphics, $altura, $p0, $p1)
 mostrar_cor_granular_det_linha_meio.loop:
+#if CORES_DETALHADAS_2 != 0
+  lw $l, 0($p0)
+  lw $n, 512($p0)
+  lw $s, 1024($p0)
+  addi $p0, $p0, 16
+  addi $p1, $p1, 4
+#endif
   sw $l, 0($graphics)
   sw $n, 4($graphics)
   sw $n, 8($graphics)
@@ -55,7 +72,12 @@ mostrar_cor_granular_det_linha_meio.loop:
   bne $altura, $zero, mostrar_cor_granular_det_linha_meio.loop
 .end_macro
 
-.macro mostrar_cor_granular_det_linhaN($l, $n, $s, $graphics, $altura)
+.macro mostrar_cor_granular_det_linhaN($l, $n, $s, $graphics, $altura, $p0, $p1)
+#if CORES_DETALHADAS_2 != 0
+  lw $s, 1024($p0)
+  addi $p0, $p0, 4
+  addi $p1, $p1, 4
+#endif
   sw $s, 0($graphics)
   sw $s, 4($graphics)
   sw $s, 8($graphics)
@@ -68,8 +90,15 @@ mostrar_cor_granular_det_linha_meio.loop:
   addi $graphics, $graphics, 512
 .end_macro
 
-.macro carregar_cor($resultado, $table, $pilha)
+.macro carregar_cor($resultado, $table, $pilha, $grad)
   lw $resultado, PILHA_COR($pilha)
+
+#if CORES_DETALHADAS_2 != 0
+  la $grad, cor.pilha.shadow.table
+  sll $resultado, $resultado, 11
+  add $grad, $grad, $resultado
+  sra $resultado, $resultado, 11
+#endif
 #if CORES_DETALHADAS != 0
   sll $resultado, $resultado, 8
   add $resultado, $table, $resultado
@@ -86,7 +115,7 @@ mostrar_cor_granular_det_linha_meio.loop:
 #else
   la $t0, cor.table
 #endif
-  carregar_cor($t1, $t0, $pilha)
+  carregar_cor($t1, $t0, $pilha, $t7)
 
   la $t2, static_data
   sll $t3, $x, 4
@@ -96,6 +125,14 @@ mostrar_cor_granular_det_linha_meio.loop:
   addi $t3, $t3, -$altura
   sll $t3, $t3, 9
   
+#if CORES_DETALHADAS_2 != 0
+  li $t4, $tamanho_max
+  sub $t4, $t4, $tamanho
+  sll $t4, $t4, $yshift
+  sra $t4, $t4, 9
+  move $t8, $t4
+  add $t7, $t7, $t8
+#endif
   li $t4, $tamanho_max
   sub $t4, $t4, $tamanho
   sll $t4, $t4, $yshift
@@ -104,13 +141,13 @@ mostrar_cor_granular_det_linha_meio.loop:
 
 #if CORES_DETALHADAS != 0
   li $t3, 7
-  lw $t4, 0($t1)
-  lw $t5, 68($t1)
-  lw $t6, 60($t1)
+  lw $t4, 28($t1)
+  lw $t5, 216($t1)
+  lw $t6, 252($t1)
   li $t3, 6
-  mostrar_cor_granular_det_linha1($t4, $t5, $t6, $t2, $t3)
-  mostrar_cor_granular_det_linha_meio($t4, $t5, $t6, $t2, $t3)
-  mostrar_cor_granular_det_linhaN($t4, $t5, $t6, $t2, $t3)
+  mostrar_cor_granular_det_linha1($t4, $t5, $t6, $t2, $t3, $t7, $t8)
+  mostrar_cor_granular_det_linha_meio($t4, $t5, $t6, $t2, $t3, $t7, $t8)
+  mostrar_cor_granular_det_linhaN($t4, $t5, $t6, $t2, $t3, $t7, $t8)
 #else
   li $t3, 8
   mostrar_cor_granular($t1, $t2, $t3)
@@ -119,34 +156,37 @@ mostrar_cor_granular_det_linha_meio.loop:
 mostrar_pilha.loop:
   lw $pilha, PILHA_PROXIMO($pilha)
   beq $pilha, $zero, mostrar_pilha.loop.fim
-  carregar_cor($t1, $t0, $pilha)
+  carregar_cor($t1, $t0, $pilha, $t7)
+#if CORES_DETALHADAS_2 != 0
+  add $t7, $t7, $t8
+#endif
 #if CORES_DETALHADAS != 0
   li $t3, $altura
   addi $t3, $t3, -2
   blt $t3, $zero, mostrar_pilha.loop.linha_unica
   beq $t3, $zero, mostrar_pilha.loop.linha_dupla
-  lw $t4, 0($t1)
-  lw $t5, 68($t1)
-  lw $t6, 60($t1)
-  mostrar_cor_granular_det_linha1($t4, $t5, $t6, $t2, $t3)
-  mostrar_cor_granular_det_linha_meio($t4, $t5, $t6, $t2, $t3)
-  mostrar_cor_granular_det_linhaN($t4, $t5, $t6, $t2, $t3)
+  lw $t4, 28($t1)
+  lw $t5, 216($t1)
+  lw $t6, 252($t1)
+  mostrar_cor_granular_det_linha1($t4, $t5, $t6, $t2, $t3, $t7, $t8)
+  mostrar_cor_granular_det_linha_meio($t4, $t5, $t6, $t2, $t3, $t7, $t8)
+  mostrar_cor_granular_det_linhaN($t4, $t5, $t6, $t2, $t3, $t7, $t8)
   j mostrar_pilha.loop
 mostrar_pilha.loop.linha_dupla:
   li $t3, 1
-  lw $t4, 0($t1)
-  lw $t5, 68($t1)
-  lw $t6, 60($t1)
-  mostrar_cor_granular_det_linha1($t4, $t5, $t6, $t2, $t3)
-  mostrar_cor_granular_det_linha_meio($t4, $t5, $t6, $t2, $t3)
+  lw $t4, 28($t1)
+  lw $t5, 216($t1)
+  lw $t6, 252($t1)
+  mostrar_cor_granular_det_linha1($t4, $t5, $t6, $t2, $t3, $t7, $t8)
+  mostrar_cor_granular_det_linha_meio($t4, $t5, $t6, $t2, $t3, $t7, $t8)
   j mostrar_pilha.loop
 mostrar_pilha.loop.linha_unica:
   li $t3, 1
-  lw $t4, 68($t1)
-  mostrar_cor_granular($t4, $t2, $t3)
+  lw $t4, 216($t1)
+  mostrar_cor_granular($t4, $t2, $t3, $t7, $t8)
 #else
   li $t3, $altura
-  mostrar_cor_granular($t1, $t2, $t3)
+  mostrar_cor_granular($t1, $t2, $t3, $zero, $zero)
 #endif
   j mostrar_pilha.loop
 mostrar_pilha.loop.fim:
@@ -176,6 +216,7 @@ cor.mostrar:
   li $t5, 0x00ffffff
   li $t6, 0
   li $t7, 8
+  li $t9, 0
 
 cor.mostrar.loop:
   lb $t0, 0($t3)
@@ -197,6 +238,10 @@ cor.mostrar.loop.proximo:
   addi $t4, $t4, 4
 #endif
   bne $t6, $t7, cor.mostrar.loop
+#if CORES_DETALHADAS_2 != 0
+  add $t5, $t5, $t9
+  addi $t9, $t9, -0x00020202
+#endif
   move $t6, $zero
   addi $t1, $t1, 480
   bne $t3, $t2, cor.mostrar.loop
@@ -244,8 +289,15 @@ cor.mostrar_pilha.tamanho_blt_15:
 .end_macro
 
 cor.table: .word 0x000000 0xff0000 0x00ff00 0x0000ff 0xbbee00 0xff00ff
+cor.k.table: .word 0x000000 0x000101 0x010001 0x010100 0x010001 0x010001
 
 cor.shadow.table:
+#if CORES_DETALHADAS_2 != 0
+#include "shadow_table.asm.h"
+
+cor.pilha.shadow.table:
+#include "stack_shadow_table.asm.h"
+#else
 cor.shadow.nada:
 shadow_table(0x000000, 0x222222, 0x000000)
 
@@ -263,6 +315,7 @@ shadow_table(0xffffaa, 0xbbee00, 0x88bb00)
 
 cor.shadow.roxo:
 shadow_table(0xffaaff, 0xff00ff, 0x770077)
+#endif
 
 
 cor.numero.table:
