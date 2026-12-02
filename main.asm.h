@@ -28,6 +28,10 @@
 #define ALL_CPUS_START_WAIT_TIME 1500
 #endif
 
+#ifndef END_TIME
+#define END_TIME 1000
+#endif
+
 .macro mostrar_string($str)
   la $a0, $str
   li $v0, 4
@@ -430,6 +434,8 @@ main.fim_de_jogo.achar_pontuacao.proximo:
 
   move $s0, $t1
   move $s1, $t9
+
+  sleep(END_TIME)
 
   la $t0, static_data
   addi $t1, $t0, SCREEN_SIZE
