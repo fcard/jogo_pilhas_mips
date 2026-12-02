@@ -4,6 +4,10 @@
 #define COORDENADAS_LETRA_NUMERO 1
 #endif
 
+#ifndef DIRECAO_NUMPAD
+#define DIRECAO_NUMPAD 1
+#endif
+
 #ifndef CLEAR_SCREEN_AT_INIT
 #define CLEAR_SCREEN_AT_INIT 1
 #endif
@@ -288,7 +292,19 @@ main.loop_jogo.origem_nao_pertence:
   j main.loop_jogo
 
 main.loop_jogo.ler_direcao:
-  mostrar_string(strings.direcao)
+#if DIRECAO_NUMPAD != 0
+  li $t3, 1
+  li $t4, 9
+  ler_inteiro($t3, $t4, strings.direcao)
+  move $t3, $v0
+  li $t4, 5
+  beq $t3, $t4, main.loop_jogo.ler_direcao.falha
+  la $t4, main.direcao_numpad
+  add $t3, $t3, $t4
+  lbu $t3, 0($t3)
+  j main.loop_jogo.mover
+
+#else
   la $a0, strings.buffer
   li $a1, 64
   li $v0, 8
@@ -369,6 +385,7 @@ main.loop_jogo.ler_direcao.nao_leste:
   bne $t3, $t4, main.loop_jogo.ler_direcao.falha
   li $t3, DIRECAO_OESTE
   j main.loop_jogo.mover
+#endif
 
 main.loop_jogo.ler_direcao.falha:
   mostrar_string(strings.valor_invalido)
@@ -649,4 +666,15 @@ strings.vencedores.table:
   .asciiz "Vencedores: VERDE, AZUL, AMARELO, ROXO          \n"
   .asciiz "Vencedores: VERMELHO, VERDE, AZUL, AMARELO, ROXO\n"
 
-  
+main.direcao_numpad:
+  .byte 0
+  .byte DIRECAO_SUDOESTE
+  .byte DIRECAO_SUL
+  .byte DIRECAO_SUDESTE
+  .byte DIRECAO_OESTE
+  .byte 0
+  .byte DIRECAO_LESTE
+  .byte DIRECAO_NOROESTE
+  .byte DIRECAO_NORTE
+  .byte DIRECAO_NORDESTE
+
