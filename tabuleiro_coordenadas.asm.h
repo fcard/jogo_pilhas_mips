@@ -562,7 +562,6 @@ tabuleiro.mostrar_coordenadas.linha_26:
   sw $t1, 12800($t0)
   sw $t1, 12812($t0)
   sw $t1, 12816($t0)
-  sw $t1, 12820($t0)
   li $t7, 5
   blt $t8, $t7, tabuleiro.mostrar_coordenadas.linha_27
   li $t7, 6
@@ -595,7 +594,6 @@ tabuleiro.mostrar_coordenadas.linha_28:
   sw $t1, 13824($t0)
   sw $t1, 13836($t0)
   sw $t1, 13840($t0)
-  sw $t1, 13844($t0)
   li $t7, 5
   blt $t8, $t7, tabuleiro.mostrar_coordenadas.linha_29
   li $t7, 6
@@ -644,7 +642,6 @@ tabuleiro.mostrar_coordenadas.linha_31:
   sw $t1, 15360($t0)
   sw $t1, 15372($t0)
   sw $t1, 15376($t0)
-  sw $t1, 15380($t0)
   li $t7, 5
   blt $t8, $t7, tabuleiro.mostrar_coordenadas.linha_32
   li $t7, 6
