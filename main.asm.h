@@ -305,6 +305,7 @@ main.loop_jogo.ler_direcao:
   j main.loop_jogo.mover
 
 #else
+  mostrar_string(strings.direcao)
   la $a0, strings.buffer
   li $a1, 64
   li $v0, 8
