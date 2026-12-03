@@ -13,9 +13,12 @@
 .macro mostrar_cor_granular($cor, $graphics, $altura, $p0, $p1)
 mostrar_cor_granular.loop:
 #if CORES_DETALHADAS_2 != 0
-  lw $cor, 512($p0)
-  addi $p0, $p0, 16
+  lw $cor, 1024($p0)
+  addi $p0, $p0, 48
   addi $p1, $p1, 4
+  andi $t9, $p1, 8
+  sra $t9, $t9, 1
+  add $p1, $p1, $t9
 #endif
   sw $cor, 0($graphics)
   sw $cor, 4($graphics)
@@ -29,13 +32,17 @@ mostrar_cor_granular.loop:
   addi $graphics, $graphics, 512
   addi $altura, $altura, -1
   bne $altura, $zero, mostrar_cor_granular.loop
+  addi $p1, $p1, 4
 .end_macro
 
 .macro mostrar_cor_granular_det_linha1($l, $n, $s, $graphics, $altura, $p0, $p1)
 #if CORES_DETALHADAS_2 != 0
   lw $l, 0($p0)
-  addi $p0, $p0, 16
+  addi $p0, $p0, 48
   addi $p1, $p1, 4
+  andi $t9, $p1, 8
+  sra $t9, $t9, 1
+  add $p1, $p1, $t9
 #endif
   sw $l, 0($graphics)
   sw $l, 4($graphics)
@@ -53,10 +60,13 @@ mostrar_cor_granular.loop:
 mostrar_cor_granular_det_linha_meio.loop:
 #if CORES_DETALHADAS_2 != 0
   lw $l, 0($p0)
-  lw $n, 512($p0)
-  lw $s, 1024($p0)
-  addi $p0, $p0, 16
+  lw $n, 1024($p0)
+  lw $s, 2048($p0)
+  addi $p0, $p0, 48
   addi $p1, $p1, 4
+  andi $t9, $p1, 8
+  sra $t9, $t9, 1
+  add $p1, $p1, $t9
 #endif
   sw $l, 0($graphics)
   sw $n, 4($graphics)
@@ -74,9 +84,12 @@ mostrar_cor_granular_det_linha_meio.loop:
 
 .macro mostrar_cor_granular_det_linhaN($l, $n, $s, $graphics, $altura, $p0, $p1)
 #if CORES_DETALHADAS_2 != 0
-  lw $s, 1024($p0)
-  addi $p0, $p0, 4
+  lw $s, 2048($p0)
+  addi $p0, $p0, 48
   addi $p1, $p1, 4
+  andi $t9, $p1, 8
+  sra $t9, $t9, 1
+  add $p1, $p1, $t9
 #endif
   sw $s, 0($graphics)
   sw $s, 4($graphics)
@@ -95,9 +108,9 @@ mostrar_cor_granular_det_linha_meio.loop:
 
 #if CORES_DETALHADAS_2 != 0
   la $grad, cor.pilha.shadow.table
-  sll $resultado, $resultado, 11
+  sll $resultado, $resultado, 12
   add $grad, $grad, $resultado
-  sra $resultado, $resultado, 11
+  sra $resultado, $resultado, 12
 #endif
 #if CORES_DETALHADAS != 0
   sll $resultado, $resultado, 8
@@ -129,7 +142,7 @@ mostrar_cor_granular_det_linha_meio.loop:
   li $t4, $tamanho_max
   sub $t4, $t4, $tamanho
   sll $t4, $t4, $yshift
-  sra $t4, $t4, 9
+  sra $t4, $t4, 7
   move $t8, $t4
   add $t7, $t7, $t8
 #endif
@@ -140,7 +153,6 @@ mostrar_cor_granular_det_linha_meio.loop:
   add $t2, $t2, $t4
 
 #if CORES_DETALHADAS != 0
-  li $t3, 7
   lw $t4, 28($t1)
   lw $t5, 216($t1)
   lw $t6, 252($t1)
